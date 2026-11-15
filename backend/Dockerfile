@@ -1,4 +1,4 @@
-FROM oven/bun:1 AS frontend-build
+FROM oven/bun:1@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS frontend-build
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ ARG VITE_API_URL=
 RUN bun run build
 
 
-FROM python:3.14
+FROM python:3.14@sha256:a7097ae62ea4cf4fec036282cbf97f0d0b7b4f9cb286277951115fb30442527d
 
 ENV PYTHONUNBUFFERED=1
 
