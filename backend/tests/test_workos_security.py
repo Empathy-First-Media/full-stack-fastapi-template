@@ -135,10 +135,8 @@ def test_production_accepts_custom_api_with_explicit_vendor_jwks(auth_settings):
 def test_native_jwks_cache_and_key_rotation_require_tls_and_timeout(
     auth_settings, monkeypatch
 ):
-    import io
     import json
     import ssl
-    from urllib.request import HTTPSHandler
 
     first = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     second = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -147,10 +145,15 @@ def test_native_jwks_cache_and_key_rotation_require_tls_and_timeout(
     clock = [100.0]
     monkeypatch.setattr("jwt.jwks_client.time.monotonic", lambda: clock[0])
 
-    def fetch(request, *, timeout):
-        calls.append(request.full_url)
-        assert request.full_url == auth_settings.WORKOS_JWKS_URL
-        assert timeout == 5
+    verifier = AccessTokenVerifier(auth_settings)
+    native = verifier.jwks
+    assert native.uri == auth_settings.WORKOS_JWKS_URL
+    assert native.timeout == 5
+    assert native.ssl_context.verify_mode == ssl.CERT_REQUIRED
+    assert native.ssl_context.check_hostname
+
+    def fetch_data():
+        calls.append(native.uri)
         documents = []
         for index, key in enumerate(keys):
             documents.append(
@@ -161,19 +164,11 @@ def test_native_jwks_cache_and_key_rotation_require_tls_and_timeout(
                     "alg": "RS256",
                 }
             )
-        return io.BytesIO(json.dumps({"keys": documents}).encode())
+        jwk_set = {"keys": documents}
+        native.jwk_set_cache.put(jwk_set)
+        return jwk_set
 
-    class FixtureOpener:
-        open = staticmethod(fetch)
-
-    def build_opener(*handlers):
-        tls = next(handler for handler in handlers if isinstance(handler, HTTPSHandler))
-        assert tls._context.verify_mode == ssl.CERT_REQUIRED
-        assert tls._context.check_hostname
-        return FixtureOpener()
-
-    monkeypatch.setattr("urllib.request.build_opener", build_opener)
-    verifier = AccessTokenVerifier(auth_settings)
+    monkeypatch.setattr(native, "fetch_data", fetch_data)
     now = int(datetime.now(UTC).timestamp())
     payload = {
         "iss": auth_settings.WORKOS_ISSUER,
