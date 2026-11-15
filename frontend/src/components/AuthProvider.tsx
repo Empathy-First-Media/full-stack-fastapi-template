@@ -172,7 +172,7 @@ function SessionRuntime({
   useEffect(() => {
     const transport = createSessionTransport(getAccessToken)
     client.setConfig({
-      baseURL,
+      baseUrl: baseURL,
       auth: transport.auth,
       signal: transport.signal,
       throwOnError: true,

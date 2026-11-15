@@ -1,20 +1,24 @@
-import { AxiosError } from "axios"
+type ValidationIssue = { msg: string }
+type ErrorBody = { detail?: string | ValidationIssue[] }
 
-function extractErrorMessage(err: Error): string {
-  if (err instanceof AxiosError) {
-    const errDetail = (err.response?.data as any)?.detail
-    if (Array.isArray(errDetail) && errDetail.length > 0) {
-      return errDetail[0].msg
-    }
-    if (typeof errDetail === "string") {
-      return errDetail
-    }
+function extractErrorMessage(err: unknown): string {
+  const detail = (err as ErrorBody | null)?.detail
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail[0].msg
+  }
+  if (typeof detail === "string") {
+    return detail
+  }
+  if (err instanceof Error) {
     return err.message
   }
   return "Something went wrong."
 }
 
-export const handleError = function (this: (msg: string) => void, err: Error) {
+export const handleError = function (
+  this: (msg: string) => void,
+  err: unknown,
+) {
   const errorMessage = extractErrorMessage(err)
   this(errorMessage)
 }
