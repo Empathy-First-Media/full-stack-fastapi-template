@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test"
 import "dotenv/config"
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:5173"
+const host = process.env.LOCALHOST ?? "localhost"
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${host}:5173`
 
 export default defineConfig({
   testDir: "./tests",
