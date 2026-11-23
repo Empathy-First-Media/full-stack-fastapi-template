@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://json.schemastore.org/pre-commit-config.json
 # Native prek contract: checks never synchronize dependencies or rewrite sources.
 # Mutating vendor hooks have no check API and are deliberately manual-only.
 # https://github.com/j178/prek/blob/b7eb6027125de7e3b67dd94039a4f69abf3a5fb0/docs/reference/cli.md
