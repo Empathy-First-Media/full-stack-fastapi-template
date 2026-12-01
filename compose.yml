@@ -17,7 +17,7 @@ services:
       - --log
 
   backend:
-    image: backend:latest
+    image: ${DOCKER_IMAGE_BACKEND:-backend}:${TAG:-0.1.0}
     environment:
       PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
       FRONTEND_HOST: ${FRONTEND_HOST:?Variable not set}
@@ -59,7 +59,7 @@ services:
       - traefik.http.routers.backend-http.entrypoints=http
 
   migrate:
-    image: backend:latest
+    image: ${DOCKER_IMAGE_BACKEND:-backend}:${TAG:-0.1.0}
     profiles: ["maintenance"]
     command: ["bash", "scripts/prestart.sh"]
     environment:
