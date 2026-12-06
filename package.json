@@ -1,10 +1,25 @@
 {
   "name": "fastapi-full-stack-template",
   "private": true,
-  "workspaces": [
-    "frontend",
-    "packages/*"
-  ],
+  "workspaces": {
+    "packages": ["frontend", "packages/*"],
+    "catalog": {
+      "@biomejs/biome": "^2.6.3",
+      "@tanstack/react-query": "^5.105.0",
+      "@types/react": "^19.3.0",
+      "@types/react-dom": "^19.3.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
+      "vite": "^8.3.5",
+      "zod": "^4.6.7"
+    },
+    "catalogs": {
+      "react-19-3-1": {
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+      }
+    }
+  },
   "scripts": {
     "dev": "bun run --filter frontend dev",
     "lint": "bun run --filter frontend lint",
