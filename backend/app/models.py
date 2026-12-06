@@ -80,7 +80,7 @@ class User(UserBase, table=True):
         ),
         {"schema": "api"},
     )
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
     tenant_id: str = Field(
         sa_column=Column(
             Text,
@@ -153,7 +153,7 @@ class Item(ItemBase, table=True):
         ),
         {"schema": "api"},
     )
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    id: uuid.UUID = Field(default_factory=uuid.uuid7, primary_key=True)
     created_at: datetime = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),
