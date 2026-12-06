@@ -27,6 +27,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Resolve the runner Docker socket
+        shell: bash
+        run: |
+          endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+          if [[ "$endpoint" != unix:///* || ! -S "${endpoint#unix://}" ]]; then
+            echo "Compose requires a local Docker Unix socket on the runner" >&2
+            exit 1
+          fi
+          printf 'DOCKER_SOCKET=%s\n' "${endpoint#unix://}" >> "$GITHUB_ENV"
       - run: docker compose build
       - run: docker compose down -v --remove-orphans
       - run: docker compose up -d --wait backend

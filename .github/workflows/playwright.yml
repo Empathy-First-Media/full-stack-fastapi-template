@@ -28,7 +28,7 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      # For pull requests it's not necessary to checkout the code but for the main branch it is
+          # For pull requests it's not necessary to checkout the code but for the main branch it is
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -36,6 +36,9 @@ jobs:
             changed:
               - backend/**
               - frontend/**
+              - packages/**/package.json
+              - package.json
+              - bun.lock
               - .env
               - compose*.yml
               - .github/workflows/playwright.yml
@@ -85,6 +88,15 @@ jobs:
       - run: bun ci
         working-directory: frontend
       - run: bash scripts/generate-client.sh
+      - name: Resolve the runner Docker socket
+        shell: bash
+        run: |
+          endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
+          if [[ "$endpoint" != unix:///* || ! -S "${endpoint#unix://}" ]]; then
+            echo "Compose requires a local Docker Unix socket on the runner" >&2
+            exit 1
+          fi
+          printf 'DOCKER_SOCKET=%s\n' "${endpoint#unix://}" >> "$GITHUB_ENV"
       - run: docker compose build
       - run: docker compose down -v --remove-orphans
       - name: Run Playwright tests
@@ -103,7 +115,7 @@ jobs:
     needs:
       - test-playwright
       - changes
-    # Merge reports after playwright-tests, even if some shards have failed
+      # Merge reports after playwright-tests, even if some shards have failed
     if: ${{ !cancelled() && needs.changes.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -133,7 +145,7 @@ jobs:
           retention-days: 30
           include-hidden-files: true
 
-  # https://github.com/marketplace/actions/alls-green#why
+          # https://github.com/marketplace/actions/alls-green#why
   alls-green-playwright: # This job does nothing and is only used for the branch protection
     if: always()
     needs:
