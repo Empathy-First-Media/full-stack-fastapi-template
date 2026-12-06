@@ -9,7 +9,7 @@ import {
   Row,
   Section,
   Text,
-} from "@react-email/components"
+} from "react-email"
 
 type LayoutProps = React.PropsWithChildren & {
   title: string
