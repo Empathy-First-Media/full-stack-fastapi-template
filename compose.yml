@@ -1,21 +1,4 @@
 services:
-  proxy:
-    image: traefik:v3.7@sha256:b7b1b31e6440de0b1f7c4e0f6cf0a0f3f004866761d30c025fe00c80daaf7d9c
-    volumes:
-      # Host socket path comes from the current Docker context. The container target is Traefik's default endpoint.
-      - ${DOCKER_SOCKET:?Set DOCKER_SOCKET to the current Docker context socket path}:/var/run/docker.sock:ro
-    command:
-      # Enable Docker in Traefik, so that it reads labels from Docker services
-      - --providers.docker
-      # Do not expose all Docker services, only the ones explicitly exposed
-      - --providers.docker.exposedbydefault=false
-      # Create an entrypoint "http" listening on port 80
-      - --entrypoints.http.address=:80
-      # Enable the access log, with HTTP requests
-      - --accesslog
-      # Enable the Traefik log, for configurations and errors
-      - --log
-
   backend:
     image: ${DOCKER_IMAGE_BACKEND:-backend}:${TAG:-0.1.0}
     environment:
@@ -47,17 +30,14 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
-    labels:
-      # Enable Traefik for this service
-      - traefik.enable=true
-
-      # Define the port inside of the Docker service to use
-      - traefik.http.services.backend.loadbalancer.server.port=8000
-
-      # Route HTTP traffic for this domain
-      - traefik.http.routers.backend-http.rule=Host(`${DOMAIN:-localhost}`)
-      - traefik.http.routers.backend-http.entrypoints=http
-
+    ports:
+      - "${LOCALHOST:?LOCALHOST must be set}:8000:8000"
+    restart: unless-stopped
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
   migrate:
     image: ${DOCKER_IMAGE_BACKEND:-backend}:${TAG:-0.1.0}
     profiles: ["maintenance"]

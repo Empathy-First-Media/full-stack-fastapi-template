@@ -43,15 +43,11 @@ function HygieneContent() {
             Estate Hygiene Control Plane
           </h1>
           <p className="text-muted-foreground text-sm">
-            Canonical 106-event lifecycle stream, 100-repo research auditor, and
-            SQLite/transient drain budgets.
+            Canonical lifecycle stream, research auditor, and SQLite/transient
+            drain budgets.
           </p>
         </div>
-        <Badge variant="outline">
-          {data.source === "live-api"
-            ? "Live API Telemetry"
-            : "Registry Offline Baseline"}
-        </Badge>
+        <Badge variant="outline">Live API Telemetry</Badge>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">

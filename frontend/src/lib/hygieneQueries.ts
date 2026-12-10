@@ -9,8 +9,8 @@ interface HygieneDomainSummary {
   lastCheckedAt: string
 }
 
-export interface HygieneOverviewResponse {
-  source: "live-api" | "offline-baseline"
+interface HygieneOverviewResponse {
+  source: "live-api"
   schemaId: number
   canonicalEventTypes: number
   trackedResearchRepos: number
@@ -22,94 +22,47 @@ export interface HygieneOverviewResponse {
   domains: HygieneDomainSummary[]
 }
 
-const OFFLINE_BASELINE_OVERVIEW: HygieneOverviewResponse = {
-  source: "offline-baseline",
-  schemaId: 765,
-  canonicalEventTypes: 106,
-  trackedResearchRepos: 100,
-  sqlitePlaneBudgets: {
-    walBytesMax: 67_108_864,
-    freelistPctMax: 25,
-    staleDays: 30,
-  },
-  domains: [
-    {
-      domain: "fs",
-      eventCount: 14,
-      ownerVerb: "reap-transient",
-      status: "standby",
-      lastCheckedAt: "2026-11-19T00:00:00Z",
-    },
-    {
-      domain: "sqlite",
-      eventCount: 12,
-      ownerVerb: "db-hygiene",
-      status: "standby",
-      lastCheckedAt: "2026-11-19T00:00:00Z",
-    },
-    {
-      domain: "socket",
-      eventCount: 10,
-      ownerVerb: "reap-dead-unix-sockets",
-      status: "standby",
-      lastCheckedAt: "2026-11-19T00:00:00Z",
-    },
-    {
-      domain: "git",
-      eventCount: 12,
-      ownerVerb: "git-convergence-preflight",
-      status: "standby",
-      lastCheckedAt: "2026-11-19T00:00:00Z",
-    },
-    {
-      domain: "research",
-      eventCount: 8,
-      ownerVerb: "audit-research-repos",
-      status: "standby",
-      lastCheckedAt: "2026-11-19T00:00:00Z",
-    },
-  ],
-}
+const HYGIENE_REQUEST_TIMEOUT_MS = 10_000
 
-async function fetchHygieneOverview(
-  signal?: AbortSignal,
-): Promise<HygieneOverviewResponse> {
-  const baseUrl = client.getConfig().baseUrl ?? ""
-  const endpoint = `${baseUrl.replace(/\/$/, "")}/api/v1/hygiene/overview`
-  try {
-    const response = await fetch(endpoint, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal,
-    })
-    if (!response.ok) {
-      return OFFLINE_BASELINE_OVERVIEW
-    }
-    const payload = (await response.json()) as Partial<HygieneOverviewResponse>
-    if (
-      typeof payload.canonicalEventTypes !== "number" ||
-      !Array.isArray(payload.domains)
-    ) {
-      return OFFLINE_BASELINE_OVERVIEW
-    }
-    return {
-      source: "live-api",
-      schemaId:
-        typeof payload.schemaId === "number"
-          ? payload.schemaId
-          : OFFLINE_BASELINE_OVERVIEW.schemaId,
-      canonicalEventTypes: payload.canonicalEventTypes,
-      trackedResearchRepos:
-        typeof payload.trackedResearchRepos === "number"
-          ? payload.trackedResearchRepos
-          : OFFLINE_BASELINE_OVERVIEW.trackedResearchRepos,
-      sqlitePlaneBudgets:
-        payload.sqlitePlaneBudgets ??
-        OFFLINE_BASELINE_OVERVIEW.sqlitePlaneBudgets,
-      domains: payload.domains,
-    }
-  } catch {
-    return OFFLINE_BASELINE_OVERVIEW
+async function fetchHygieneOverview(signal?: AbortSignal) {
+  const deadline = AbortSignal.timeout(HYGIENE_REQUEST_TIMEOUT_MS)
+  const effectiveSignal = signal
+    ? AbortSignal.any([signal, deadline])
+    : deadline
+  const { data: payload } = await client.get<
+    {
+      200: {
+        schemaId?: unknown
+        canonicalEventTypes?: unknown
+        trackedResearchRepos?: unknown
+        sqlitePlaneBudgets?: HygieneOverviewResponse["sqlitePlaneBudgets"]
+        domains?: unknown
+      }
+    },
+    unknown,
+    true
+  >({
+    url: "/api/v1/hygiene/overview",
+    headers: { Accept: "application/json" },
+    signal: effectiveSignal,
+    throwOnError: true,
+  })
+  if (
+    typeof payload.schemaId !== "number" ||
+    typeof payload.canonicalEventTypes !== "number" ||
+    typeof payload.trackedResearchRepos !== "number" ||
+    payload.sqlitePlaneBudgets === undefined ||
+    !Array.isArray(payload.domains)
+  ) {
+    throw new Error("Hygiene overview response malformed")
+  }
+  return {
+    source: "live-api",
+    schemaId: payload.schemaId,
+    canonicalEventTypes: payload.canonicalEventTypes,
+    trackedResearchRepos: payload.trackedResearchRepos,
+    sqlitePlaneBudgets: payload.sqlitePlaneBudgets,
+    domains: payload.domains as HygieneDomainSummary[],
   }
 }
 

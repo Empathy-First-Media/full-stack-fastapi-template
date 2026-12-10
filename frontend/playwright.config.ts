@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test"
 import "dotenv/config"
 
-const host = process.env.LOCALHOST ?? "localhost"
+const host = process.env.LOCALHOST
+if (!process.env.PLAYWRIGHT_BASE_URL && !host) {
+  throw new Error("LOCALHOST or PLAYWRIGHT_BASE_URL must be set")
+}
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${host}:5173`
 
 export default defineConfig({

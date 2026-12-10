@@ -18,7 +18,7 @@ import {
 } from "react"
 import { flushSync } from "react-dom"
 import { z } from "zod"
-import { UsersService } from "@/client"
+import { AuthService, UsersService } from "@/client"
 import { client } from "@/client/client.gen"
 import { createSessionTransport } from "@/lib/session-transport"
 
@@ -27,7 +27,13 @@ const configSchema = z.object({
   api_hostname: z.string().min(1),
   redirect_uri: z.url(),
 })
-const baseURL = import.meta.env.VITE_API_URL ?? ""
+const baseURL = import.meta.env.VITE_API_URL
+if (baseURL === undefined) {
+  // Empty string is the deliberate same-origin value (Docker build arg
+  // default); unset is a misconfiguration and must fail closed.
+  throw new Error("VITE_API_URL is not set; declare it in frontend/.env")
+}
+client.setConfig({ baseUrl: baseURL })
 
 const SessionControl = createContext<{
   transition: (organizationId: string) => Promise<void>
@@ -46,10 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const config = useQuery({
     queryKey: ["auth-config"],
     queryFn: async ({ signal }) => {
-      const response = await fetch(`${baseURL}/api/v1/auth/config`, { signal })
-      if (!response.ok)
-        throw new Error("Authentication configuration unavailable")
-      return configSchema.parse(await response.json())
+      const { data } = await AuthService.readAuthConfig({ signal })
+      return configSchema.parse(data)
     },
     retry: false,
     staleTime: Infinity,

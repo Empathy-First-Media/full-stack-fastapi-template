@@ -6,10 +6,12 @@
     "catalog": {
       "@biomejs/biome": "^2.6.3",
       "@tanstack/react-query": "^5.105.0",
+      "@types/node": "^26.6.11",
       "@types/react": "^19.3.0",
       "@types/react-dom": "^19.3.0",
       "class-variance-authority": "^0.7.1",
       "clsx": "^2.1.1",
+      "typescript": "^7.0.2",
       "vite": "^8.3.5",
       "zod": "^4.6.7"
     },
@@ -27,5 +29,9 @@
     "test:ui": "bun run --filter frontend test:ui",
     "email:dev": "bun run --filter emails dev",
     "email:export": "bun run --filter emails export"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "js-yaml": "^4.3.0"
   }
 }
