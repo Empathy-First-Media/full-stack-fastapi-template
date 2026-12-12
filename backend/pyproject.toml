@@ -28,7 +28,7 @@ dev = [
   "ty>=0.0.25",
   "ruff==0.17.6",
   "coverage<8.0.0,>=7.4.3",
-  "httpx2>=2.0.0",
+  "httpx2>=2.18.1",
 ]
 
 [build-system]
