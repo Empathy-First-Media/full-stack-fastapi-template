@@ -6,3 +6,10 @@ backend/app/frontend/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# The react-email CLI (see packages/react-email/package.json: `email dev` /
+# `email build`) vendors its generated preview-server tree — next.config.mjs,
+# next-env.d.ts, package.json, package-lock.json, src/ — into `.react-email`
+# inside the package it builds. Only that cache is ignored; the authored
+# templates beside it (emails/, ui/) stay tracked.
+/packages/react-email/.react-email/
