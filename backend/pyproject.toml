@@ -2,16 +2,19 @@
 name = "app"
 version = "0.1.0"
 description = ""
-requires-python = ">=3.14,<4.0"
+requires-python = ">=3.14,<3.15"
 dependencies = [
   "fastapi[standard]>=0.141.1,<1.0.0",
   "python-multipart<1.0.0,>=0.0.27",
   "email-validator<3.0.0.0,>=2.1.0.post1",
   "pydantic>=2.13.5",
   "emails>=1.1.2,<2.0",
+  # Direct pin required so [tool.uv.sources] routes emails' transitive dkimpy to estate wheel index.
+  "dkimpy==1.1.8",
   "jinja2<4.0.0,>=3.1.4",
   "alembic>=1.19.1,<2.0.0",
-  "httpx<1.0.0,>=0.25.1",
+  "hishel[httpx2]>=2.1.0",
+  "httpx2[http2]>=2.18.1",
   "psycopg[binary]>=3.3.6,<4.0.0",
   "sqlmodel>=0.0.46,<1.0.0",
   "pydantic-settings<3.0.0,>=2.2.1",
@@ -28,7 +31,6 @@ dev = [
   "ty>=0.0.25",
   "ruff==0.17.6",
   "coverage<8.0.0,>=7.4.3",
-  "httpx2>=2.18.1",
 ]
 
 [build-system]
@@ -83,3 +85,12 @@ error-on-warning = true
 
 [tool.fastapi]
 entrypoint = "app.main:app"
+
+[[tool.uv.index]]
+name = "estate"
+url = "https://pypi.aiagencypro.com/simple/"
+publish-url = "https://pypi.aiagencypro.com/legacy/"
+explicit = true
+
+[tool.uv.sources]
+dkimpy = { index = "estate" }
