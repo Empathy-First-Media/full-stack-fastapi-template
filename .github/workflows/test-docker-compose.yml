@@ -22,6 +22,7 @@ jobs:
       WORKOS_JWKS_URL: https://auth.fixture.test/sso/jwks/client_fixture
       WORKOS_API_HOSTNAME: auth.fixture.test
       DATABASE_URL: postgresql+psycopg://fixture:fixture@localhost/api_test_unconfigured
+      LOCALHOST: ${{ vars.LOCALHOST }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
