@@ -13,3 +13,23 @@ backend/app/frontend/
 # inside the package it builds. Only that cache is ignored; the authored
 # templates beside it (emails/, ui/) stay tracked.
 /packages/react-email/.react-email/
+
+# Heavy ML Model Weights, Checkpoints & Polyglot Caches (MANDATE-009)
+.venv/
+.venv-*/
+__pycache__/
+.turbo/
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.tflite
+*.mlmodelc/
+*.mlpackage/
+models--*/
+hf-cache/
+wandb/
+mlruns/
