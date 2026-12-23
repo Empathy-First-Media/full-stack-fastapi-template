@@ -59,6 +59,7 @@ jobs:
       WORKOS_JWKS_URL: https://auth.fixture.test/sso/jwks/client_fixture
       WORKOS_API_HOSTNAME: auth.fixture.test
       DATABASE_URL: postgresql+psycopg://fixture:fixture@localhost/api_test_unconfigured
+      LOCALHOST: ${{ vars.LOCALHOST }}
     strategy:
       matrix:
         shardIndex: [1, 2, 3, 4]
