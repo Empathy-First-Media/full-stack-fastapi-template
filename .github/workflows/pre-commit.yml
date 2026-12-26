@@ -16,10 +16,6 @@ jobs:
       id-token: write
     timeout-minutes: 5
     steps:
-      - name: Dump GitHub context
-        env:
-          GITHUB_CONTEXT: ${{ toJson(github) }}
-        run: echo "$GITHUB_CONTEXT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         name: Checkout PR for own repo
         if: env.CAN_PUSH == 'true'
@@ -55,12 +51,12 @@ jobs:
             pyproject.toml
             uv.lock
       - name: Install backend dependencies
-        run: uv sync --all-packages
+        run: uv sync --locked --all-packages
       - name: Install frontend dependencies
         run: bun ci
       - name: Run prek - pre-commit
         id: precommit
-        run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure
+        run: uv run --locked --no-sync prek run --from-ref "origin/${GITHUB_BASE_REF}" --to-ref HEAD --show-diff-on-failure
         continue-on-error: true
       - name: Check for changes
         id: changes
@@ -105,10 +101,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Dump GitHub context
-        env:
-          GITHUB_CONTEXT: ${{ toJson(github) }}
-        run: echo "$GITHUB_CONTEXT"
       - name: Decide whether the needed jobs succeeded or failed
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:

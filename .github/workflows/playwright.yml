@@ -18,6 +18,9 @@ permissions:
 
 jobs:
   changes:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Set job outputs to values from filter step
@@ -35,6 +38,9 @@ jobs:
           filters: |
             changed:
               - backend/**
+              - .python-version
+              - pyproject.toml
+              - uv.lock
               - frontend/**
               - packages/**/package.json
               - package.json
@@ -42,6 +48,19 @@ jobs:
               - .env
               - compose*.yml
               - .github/workflows/playwright.yml
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.filter.outputs.changed == 'true'
+        with:
+          python-version-file: .python-version
+      # Fail once before fanning out if the locked package index is unavailable.
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        if: steps.filter.outputs.changed == 'true'
+        with:
+          version: "latest-known"
+      - name: Check locked backend wheels before starting browser shards
+        if: steps.filter.outputs.changed == 'true'
+        run: uv sync --locked --no-build --no-install-workspace --no-dev --package app
 
   test-playwright:
     needs:
@@ -84,7 +103,7 @@ jobs:
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           version: "latest-known"
-      - run: uv sync
+      - run: uv sync --locked
         working-directory: backend
       - run: bun ci
         working-directory: frontend
@@ -117,7 +136,7 @@ jobs:
       - test-playwright
       - changes
       # Merge reports after playwright-tests, even if some shards have failed
-    if: ${{ !cancelled() && needs.changes.outputs.changed == 'true' }}
+    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -150,6 +169,7 @@ jobs:
   alls-green-playwright: # This job does nothing and is only used for the branch protection
     if: always()
     needs:
+      - changes
       - test-playwright
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -158,4 +178,4 @@ jobs:
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
           jobs: ${{ toJSON(needs) }}
-          allowed-skips: test-playwright
+          allowed-skips: ${{ needs.changes.outputs.changed == 'false' && 'test-playwright' || '' }}
