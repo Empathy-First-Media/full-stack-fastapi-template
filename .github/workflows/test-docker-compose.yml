@@ -37,7 +37,7 @@ jobs:
             exit 1
           fi
           printf 'DOCKER_SOCKET=%s\n' "${endpoint#unix://}" >> "$GITHUB_ENV"
-      - run: docker compose build
+      - run: docker compose build backend
       - run: docker compose down -v --remove-orphans
       - run: docker compose up -d --wait backend
       - name: Test public configuration fixture

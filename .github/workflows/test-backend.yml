@@ -25,6 +25,12 @@ jobs:
       API_TEST_SUPABASE_BRANCH_REF: ${{ vars.API_TEST_SUPABASE_BRANCH_REF }}
       API_TEST_ACTORS: ${{ vars.API_TEST_ACTORS }}
     steps:
+      - name: Require isolated SQL fixture
+        run: |
+          : "${API_TEST_DATABASE_URL:?configure an isolated runtime fixture}"
+          : "${API_TEST_ADMIN_DATABASE_URL:?configure an isolated fixture writer}"
+          : "${API_TEST_MIGRATION_DATABASE_URL:?configure isolated migration authority}"
+          : "${API_TEST_ACTORS:?configure canonical synthetic fixture actors}"
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,12 +46,6 @@ jobs:
       - name: Install locked backend environment
         run: uv sync --locked
         working-directory: backend
-      - name: Require isolated SQL fixture
-        run: |
-          : "${API_TEST_DATABASE_URL:?configure an isolated runtime fixture}"
-          : "${API_TEST_ADMIN_DATABASE_URL:?configure an isolated fixture writer}"
-          : "${API_TEST_MIGRATION_DATABASE_URL:?configure isolated migration authority}"
-          : "${API_TEST_ACTORS:?configure canonical synthetic fixture actors}"
       - name: Verify actual isolated targets before migration
         run: uv run --no-active --locked --no-sync python -m tests.test_data_namespace
         working-directory: backend
